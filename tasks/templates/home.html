@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Главная | Task Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5 text-center">
+                <i class="fas fa-tasks fa-3x text-primary mb-3" aria-hidden="true"></i>
+                <h1 class="display-5 font-weight-bold">Мой Менеджер Задач</h1>
+                <p class="lead text-muted mb-4">
+                    Создавайте задачи, назначайте сроки и приоритеты и контролируйте их выполнение.
+                </p>
+
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'task-list' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-list mr-2" aria-hidden="true"></i>Перейти к задачам
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg mr-2 mb-2 mb-sm-0">
+                        Создать аккаунт
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg">
+                        Войти
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

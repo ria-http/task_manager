@@ -1,0 +1,108 @@
+{% load bootstrap4 %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Система управления личными задачами">
+    <title>{% block title %}Task Manager{% endblock %}</title>
+
+    {% bootstrap_css %}
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+        }
+
+        .task-card {
+            transition: box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08) !important;
+        }
+
+        .task-card.hidden {
+            display: none !important;
+        }
+
+        .text-strike {
+            text-decoration: line-through;
+        }
+
+        .filter-btn.active {
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .task-actions {
+            white-space: nowrap;
+        }
+
+        .form-control.is-invalid,
+        .was-validated .form-control:invalid {
+            border-color: #dc3545;
+        }
+
+        .form-errors {
+            margin-top: .25rem;
+            color: #dc3545;
+            font-size: .875rem;
+        }
+
+        .page-shell {
+            padding-bottom: 3rem;
+        }
+
+        @media (max-width: 575.98px) {
+            .task-actions {
+                margin-top: 1rem;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-tasks mr-2" aria-hidden="true"></i>Task Manager
+            </a>
+
+            <div class="ml-auto d-flex align-items-center">
+                {% if request.user.is_authenticated %}
+                    <span class="navbar-text text-white mr-3">
+                        <span class="d-none d-sm-inline">Привет, </span>
+                        <strong>{{ request.user.username }}</strong>
+                    </span>
+                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>Выйти
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm mr-2">Войти</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container page-shell">
+        {% bootstrap_messages %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% bootstrap_javascript jquery='full' %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

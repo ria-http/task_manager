@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Мои задачи | Task Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h1 class="h5 mb-0">
+                    <i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Новая задача
+                </h1>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p class="text-muted">Создание задачи вынесено на отдельную страницу, чтобы ошибки валидации не теряли введённые данные.</p>
+                <a href="{% url 'task-new' %}" class="btn btn-primary btn-block mt-auto">
+                    <i class="fas fa-plus mr-1" aria-hidden="true"></i>Создать задачу
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3">
+            <h2 class="h3 text-secondary mb-2 mb-sm-0">
+                <i class="fas fa-list mr-2" aria-hidden="true"></i>Мои задачи
+            </h2>
+            <span class="badge badge-primary p-2">Всего: {{ tasks|length }}</span>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <label for="taskSearch" class="font-weight-bold">
+                    <i class="fas fa-search mr-2" aria-hidden="true"></i>Поиск задач
+                </label>
+                <input type="search" id="taskSearch" class="form-control" placeholder="Поиск по названию и описанию..." autocomplete="off">
+            </div>
+        </div>
+
+        <div class="mb-3" role="group" aria-label="Фильтр задач">
+            <div class="btn-group btn-group-sm d-flex flex-wrap">
+                <button type="button" class="btn btn-outline-primary filter-btn active" data-filter="all">Все</button>
+                <button type="button" class="btn btn-outline-primary filter-btn" data-filter="active">Активные</button>
+                <button type="button" class="btn btn-outline-primary filter-btn" data-filter="completed">Выполненные</button>
+                <button type="button" class="btn btn-outline-primary filter-btn" data-filter="overdue">Просроченные</button>
+            </div>
+        </div>
+
+        <p class="text-muted small" id="taskCounter">Задач: {{ tasks|length }}</p>
+
+        <div id="taskList">
+            {% for task in tasks %}
+                <article class="card shadow-sm mb-3 task-card {% if task.completed %}border-success{% endif %} {% if task.is_overdue %}border-danger{% endif %}"
+                         data-completed="{% if task.completed %}true{% else %}false{% endif %}"
+                         data-overdue="{% if task.is_overdue %}true{% else %}false{% endif %}"
+                         data-due-date="{% if task.due_date %}{{ task.due_date|date:'Y-m-d' }}{% endif %}">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between">
+                            <div class="mr-sm-3 flex-grow-1">
+                                <h3 class="h5 card-title mb-1 {% if task.completed %}text-muted text-strike{% endif %}">
+                                    {{ task.title }}
+                                </h3>
+
+                                {% if task.description %}
+                                    <p class="card-text text-muted small mb-2">{{ task.description }}</p>
+                                {% else %}
+                                    <p class="card-text text-muted small font-italic mb-2">Без описания</p>
+                                {% endif %}
+
+                                <div>
+                                    <span class="badge
+                                        {% if task.priority == 'high' %}badge-danger
+                                        {% elif task.priority == 'normal' %}badge-info
+                                        {% else %}badge-secondary{% endif %}">
+                                        <i class="fas fa-flag mr-1" aria-hidden="true"></i>{{ task.get_priority_display }}
+                                    </span>
+
+                                    {% if task.completed %}
+                                        <span class="badge badge-success ml-1">
+                                            <i class="fas fa-check mr-1" aria-hidden="true"></i>Выполнена
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-warning ml-1 text-dark">
+                                            <i class="fas fa-spinner mr-1" aria-hidden="true"></i>В работе
+                                        </span>
+                                    {% endif %}
+
+                                    {% if task.due_date %}
+                                        <span class="badge badge-light border ml-1 text-dark">
+                                            <i class="far fa-calendar-alt mr-1" aria-hidden="true"></i>До: {{ task.due_date|date:'d.m.Y H:i' }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if task.is_overdue %}
+                                        <span class="badge badge-danger ml-1">
+                                            <i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>Просрочена
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="task-actions mt-3 mt-sm-0 text-sm-right">
+                                <form method="post" action="{% url 'task-toggle' task.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-sm {% if task.completed %}btn-outline-secondary{% else %}btn-success{% endif %}"
+                                            title="{% if task.completed %}Вернуть в работу{% else %}Отметить выполненной{% endif %}">
+                                        {% if task.completed %}
+                                            <i class="fas fa-undo mr-1" aria-hidden="true"></i>В работу
+                                        {% else %}
+                                            <i class="fas fa-check mr-1" aria-hidden="true"></i>Готово
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                                <a href="{% url 'task-edit' task.id %}" class="btn btn-sm btn-outline-primary ml-1" title="Редактировать">
+                                    <i class="fas fa-edit mr-1" aria-hidden="true"></i>Изменить
+                                </a>
+
+                                <a href="{% url 'task-delete' task.id %}" class="btn btn-sm btn-outline-danger ml-1" title="Удалить">
+                                    <i class="fas fa-trash-alt mr-1" aria-hidden="true"></i>Удалить
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="alert alert-info shadow-sm" role="status" id="emptyTasks">
+                    <i class="fas fa-info-circle mr-2" aria-hidden="true"></i>
+                    У вас пока нет задач. Создайте свою первую задачу.
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="alert alert-secondary shadow-sm d-none" id="noResults" role="status">
+            <i class="fas fa-search mr-2" aria-hidden="true"></i>
+            По заданным условиям задачи не найдены.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("taskSearch");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const taskCards = document.querySelectorAll(".task-card");
+        const taskCounter = document.getElementById("taskCounter");
+        const noResults = document.getElementById("noResults");
+        let currentFilter = "all";
+
+        function filterTasks() {
+            const searchText = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            taskCards.forEach(function (card) {
+                const title = card.querySelector(".card-title").textContent.toLowerCase();
+                const descriptionElement = card.querySelector(".card-text");
+                const description = descriptionElement ? descriptionElement.textContent.toLowerCase() : "";
+                const isCompleted = card.dataset.completed === "true";
+                const isOverdue = card.dataset.overdue === "true";
+
+                const matchesSearch = title.includes(searchText) || description.includes(searchText);
+                let matchesFilter = true;
+
+                if (currentFilter === "active") matchesFilter = !isCompleted;
+                if (currentFilter === "completed") matchesFilter = isCompleted;
+                if (currentFilter === "overdue") matchesFilter = isOverdue;
+
+                const visible = matchesSearch && matchesFilter;
+                card.classList.toggle("hidden", !visible);
+                if (visible) visibleCount += 1;
+            });
+
+            taskCounter.textContent = "Задач: " + visibleCount;
+            noResults.classList.toggle("d-none", visibleCount !== 0);
+        }
+
+        filterButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                filterButtons.forEach(function (btn) { btn.classList.remove("active"); });
+                button.classList.add("active");
+                currentFilter = button.dataset.filter;
+                filterTasks();
+            });
+        });
+
+        searchInput.addEventListener("input", filterTasks);
+        filterTasks();
+    });
+</script>
+{% endblock %}
